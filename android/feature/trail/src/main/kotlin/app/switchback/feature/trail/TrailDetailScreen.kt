@@ -37,7 +37,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.Terrain
-import androidx.compose.material.icons.outlined.TrendingUp
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -153,7 +153,9 @@ private fun TrailContent(state: TrailDetailUiState.Content, actions: TrailDetail
                 item(key = "title") { TitleBlock(trail, Modifier.layoutOverlap(SheetOverlap)) }
                 item(key = "map") { MapCard(trail) }
                 item(key = "stats") { StatsGrid(trail, state.units) }
-                item(key = "elevation") { ElevationSection(trail, state.units) }
+                if (trail.elevationProfile.size >= 2) {
+                    item(key = "elevation") { ElevationSection(trail, state.units) }
+                }
                 item(key = "about") { AboutSection(trail) }
                 item(key = "photos") { PhotosSection(trail) }
                 item(key = "getting-there") { GettingThere(trail, actions.onOpenInMaps) }
@@ -280,7 +282,7 @@ private fun StatsGrid(trail: Trail, units: Units) {
     StatGrid(
         stats = listOf(
             StatItem("Length", Format.distance(trail.lengthMeters, units), Icons.Outlined.Straighten),
-            StatItem("Elevation gain", Format.elevation(trail.elevationGainMeters, units), Icons.Outlined.TrendingUp),
+            StatItem("Elevation gain", Format.elevation(trail.elevationGainMeters, units), Icons.AutoMirrored.Outlined.TrendingUp),
             StatItem("Est. time", Format.duration(trail.estimatedMinutes), Icons.Outlined.Schedule),
             StatItem("Highest point", Format.elevation(trail.maxElevationMeters, units), Icons.Outlined.Terrain),
         ),
@@ -290,6 +292,7 @@ private fun StatsGrid(trail: Trail, units: Units) {
 
 @Composable
 private fun ElevationSection(trail: Trail, units: Units) {
+    if (trail.elevationProfile.size < 2) return
     Section("Elevation profile") {
         Surface(
             shape = RoundedCornerShape(20.dp),
