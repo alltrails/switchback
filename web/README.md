@@ -11,4 +11,5 @@ Live at https://switchback.hivecodes.app/. Recording hikes needs the Android or 
 ```sh
 ./web/build.sh                                   # assembles web/dist with the dataset
 python3 -m http.server 8000 --directory web/dist # then open http://localhost:8000
+node --test web/tests/explore.test.js             # run unit and integration tests
 ```
