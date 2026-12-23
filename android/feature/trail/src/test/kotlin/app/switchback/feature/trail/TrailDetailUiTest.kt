@@ -34,12 +34,12 @@ class TrailDetailUiTest {
     private var started: String? = null
     private var backed = false
 
-    private fun launch(id: String) {
+    private fun launch(id: String, trails: InMemoryTrailRepository = InMemoryTrailRepository()) {
         compose.setContent {
             SwitchbackTheme {
                 TrailDetailRoute(
                     trailId = id,
-                    trails = InMemoryTrailRepository(),
+                    trails = trails,
                     saved = saved,
                     preferences = InMemoryPreferencesRepository(),
                     onBack = { backed = true },
@@ -59,6 +59,17 @@ class TrailDetailUiTest {
         compose.onAllNodesWithText("Kestrel Ridge Loop").onFirst().assertIsDisplayed()
         compose.onNodeWithTag("start-hike").performClick()
         assertEquals(PreviewTrails.ridgeLoop.id, started)
+    }
+
+    @Test fun showsElevationSectionWhenProfileIsPresent() {
+        launch(PreviewTrails.ridgeLoop.id)
+        compose.onNodeWithText("Elevation profile").assertIsDisplayed()
+    }
+
+    @Test fun omitsElevationSectionWhenProfileIsMissing() {
+        val flatTrail = PreviewTrails.ridgeLoop.copy(id = "flat-trail", elevationProfile = emptyList())
+        launch(flatTrail.id, InMemoryTrailRepository(listOf(flatTrail)))
+        compose.onNodeWithText("Elevation profile").assertDoesNotExist()
     }
 
     @Test fun savingToggles() {
