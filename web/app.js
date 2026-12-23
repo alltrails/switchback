@@ -7,7 +7,7 @@ const DIFFS = ["easy", "moderate", "hard"];
 const ROUTE_LABEL = { loop: "Loop", out_and_back: "Out and back", point_to_point: "Point to point" };
 const dark = matchMedia("(prefers-color-scheme: dark)");
 
-const state = { trails: [], regions: [], query: "", diffs: new Set(), region: "", near: null, mapRegion: "", selected: null };
+const state = { trails: [], regions: [], query: "", diffs: new Set(), region: "", dogFriendly: false, near: null, mapRegion: "", selected: null };
 const app = document.getElementById("app");
 let liveMap = null;
 
@@ -89,6 +89,7 @@ function filtered() {
   let list = state.trails.filter((t) => {
     if (state.diffs.size && !state.diffs.has(t.difficulty)) return false;
     if (state.region && t.region !== state.region) return false;
+    if (state.dogFriendly && !t.tags.includes("dog-friendly")) return false;
     const hay = `${t.name} ${t.region} ${t.tags.join(" ")}`.toLowerCase();
     return q.every((w) => hay.includes(w));
   });
@@ -98,7 +99,7 @@ function filtered() {
 
 function renderExplore() {
   const list = filtered();
-  const browsing = !state.query && !state.diffs.size && !state.region && !state.near;
+  const browsing = !state.query && !state.diffs.size && !state.region && !state.near && !state.dogFriendly;
   const shelves = browsing
     ? [
         ["Short & sweet", [...list].filter((t) => t.lengthMeters <= 6000).sort((a, b) => a.lengthMeters - b.lengthMeters)],
@@ -118,6 +119,7 @@ function renderExplore() {
     <div class="controls">
       ${DIFFS.map((d) => `<button class="chip" data-diff="${d}" aria-pressed="${state.diffs.has(d)}"><span class="dot" style="background:var(--${d})"></span>${cap(d)}</button>`).join("")}
       <select class="chip" id="region" aria-label="Region"><option value="">All regions</option>${regionOpts}</select>
+      <button class="chip" id="dog" aria-pressed="${state.dogFriendly}">Dog friendly</button>
     </div>
     ${shelves.filter(([, l]) => l.length).map(([title, l]) => `<h2>${title}</h2><div class="grid">${l.map(card).join("")}</div>`).join("") ||
       `<div class="empty">No trails match. Try fewer filters.</div>`}`;
@@ -127,6 +129,7 @@ function renderExplore() {
     const d = b.dataset.diff; state.diffs.has(d) ? state.diffs.delete(d) : state.diffs.add(d); renderExplore();
   }));
   document.getElementById("region").addEventListener("change", (e) => { state.region = e.target.value; renderExplore(); });
+  document.getElementById("dog").addEventListener("click", () => { state.dogFriendly = !state.dogFriendly; renderExplore(); });
   document.getElementById("near").addEventListener("click", locate);
 }
 
